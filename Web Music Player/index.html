@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Music Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f7f7ff, #dbeafe);
+            padding: 20px;
+        }
+
+        .player {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+        }
+
+        .left-panel {
+            padding: 30px;
+            background: linear-gradient(180deg, #2563eb, #1d4ed8);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .brand p {
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .album {
+            width: 220px;
+            height: 220px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #ffffff33, #ffffff10);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            margin: 0 auto;
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.08);
+        }
+
+        .now-playing {
+            text-align: center;
+        }
+
+        .now-playing h2 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .now-playing p {
+            opacity: 0.9;
+        }
+
+        .right-panel {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #ffffff;
+        }
+
+        .playlist {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 10px;
+            background: #f9fafb;
+        }
+
+        .song {
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .song:hover {
+            background: #dbeafe;
+        }
+
+        .song.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .song-title {
+            font-weight: bold;
+        }
+
+        .song-artist {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .controls button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+            min-width: 100px;
+        }
+
+        .controls button:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .volume {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f3f4f6;
+            padding: 14px 16px;
+            border-radius: 14px;
+        }
+
+        .volume input {
+            width: 100%;
+            accent-color: #2563eb;
+        }
+
+        .progress-wrap {
+            background: #f3f4f6;
+            padding: 14px 16px;
+            border-radius: 14px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #d1d5db;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            border-radius: 999px;
+            transition: width 0.2s linear;
+        }
+
+        audio {
+            width: 100%;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .player {
+                grid-template-columns: 1fr;
+            }
+
+            .album {
+                width: 180px;
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="player">
+        <div class="left-panel">
+            <div class="brand">
+                <h1>MusicFlow</h1>
+                <p>Elegant web-based music player with playlist navigation and volume control.</p>
+            </div>
+
+            <div class="album">🎵</div>
+
+            <div class="now-playing">
+                <h2 id="trackTitle">Select a song</h2>
+                <p id="trackArtist">Artist name will appear here</p>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <h2>Playlist</h2>
+
+            <div class="playlist" id="playlist"></div>
+
+            <div class="progress-wrap">
+                <div><strong>Progress</strong></div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button onclick="prevSong()">⏮ Previous</button>
+                <button onclick="togglePlay()">▶ Play / Pause</button>
+                <button onclick="nextSong()">⏭ Next</button>
+            </div>
+
+            <div class="volume">
+                <span>🔊 Volume</span>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7" />
+            </div>
+
+            <audio id="audio"></audio>
+        </div>
+    </div>
+
+    <script>
+        const songs = [
+            {
+                title: "Dreamscape",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+            },
+            {
+                title: "Sky High",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+            },
+            {
+                title: "Golden Hour",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+            },
+            {
+                title: "Midnight Drive",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"
+            },
+            {
+                title: "Ocean Waves",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"
+            },
+            {
+                title: "City Lights",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3"
+            },
+            {
+                title: "Night Vibes",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3"
+            },
+            {
+                title: "Chill Mode",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"
+            },
+            {
+                title: "Deep Focus",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3"
+            },
+            {
+                title: "Soft Pulse",
+                artist: "SoundHelix",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3"
+            }
+        ];
+
+        const playlist = document.getElementById("playlist");
+        const audio = document.getElementById("audio");
+        const trackTitle = document.getElementById("trackTitle");
+        const trackArtist = document.getElementById("trackArtist");
+        const progress = document.getElementById("progress");
+        const volumeSlider = document.getElementById("volumeSlider");
+
+        let currentSong = 0;
+        let isPlaying = false;
+
+        function loadSong(index) {
+            const song = songs[index];
+            audio.src = song.src;
+            trackTitle.textContent = song.title;
+            trackArtist.textContent = song.artist;
+            updateActiveSong();
+        }
+
+        function updateActiveSong() {
+            const songElements = document.querySelectorAll(".song");
+            songElements.forEach((songEl, index) => {
+                songEl.classList.toggle("active", index === currentSong);
+            });
+        }
+
+        function togglePlay() {
+            if (!audio.src) loadSong(currentSong);
+
+            if (isPlaying) {
+                audio.pause();
+            } else {
+                audio.play();
+            }
+        }
+
+        function nextSong() {
+            currentSong = (currentSong + 1) % songs.length;
+            loadSong(currentSong);
+            audio.play();
+            isPlaying = true;
+        }
+
+        function prevSong() {
+            currentSong = (currentSong - 1 + songs.length) % songs.length;
+            loadSong(currentSong);
+            audio.play();
+            isPlaying = true;
+        }
+
+        songs.forEach((song, index) => {
+            const div = document.createElement("div");
+            div.className = "song";
+            div.innerHTML = `
+        <div>
+          <div class="song-title">${song.title}</div>
+          <div class="song-artist">${song.artist}</div>
+        </div>
+        <div>0${index + 1}</div>
+      `;
+            div.onclick = () => {
+                currentSong = index;
+                loadSong(currentSong);
+                audio.play();
+                isPlaying = true;
+            };
+            playlist.appendChild(div);
+        });
+
+        audio.addEventListener("play", () => {
+            isPlaying = true;
+        });
+
+        audio.addEventListener("pause", () => {
+            isPlaying = false;
+        });
+
+        audio.addEventListener("timeupdate", () => {
+            if (audio.duration) {
+                progress.style.width = (audio.currentTime / audio.duration) * 100 + "%";
+            }
+        });
+
+        audio.addEventListener("ended", nextSong);
+
+        volumeSlider.addEventListener("input", () => {
+            audio.volume = volumeSlider.value;
+        });
+
+        loadSong(currentSong);
+        audio.volume = volumeSlider.value;
+    </script>
+</body>
+
+</html>
